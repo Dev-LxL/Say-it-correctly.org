@@ -1,0 +1,49 @@
+(()=>{'use strict';const C=window.SICCommerce,$=id=>document.getElementById(id),panel=$('panel'),status=$('status');let paymentPending=null,requestContacts=new Map(),deliveryMessage='',deliveryPhone='';
+const say=e=>status.textContent=typeof e==='string'?e:C.error(e);
+const key=()=>crypto.randomUUID();
+const priceForm=$('global-price');
+async function loadPrice(){
+ try{
+  const {priceUsd}=await C.api('/admin/price');
+  if(!C.bearer||typeof priceUsd!=='string'||!/^\d{1,8}\.\d{2}$/.test(priceUsd))throw Error('invalid_admin_response');
+  priceForm.elements.priceUsd.value=priceUsd;
+  priceForm.elements.priceUsd.readOnly=!C.enabled;
+  priceForm.querySelector('button').hidden=!C.enabled;
+  priceForm.hidden=false;
+ }catch{priceForm.hidden=true;priceForm.reset();}
+}
+priceForm.onsubmit=async event=>{
+ event.preventDefault();
+ if(!C.bearer||!C.enabled||!priceForm.reportValidity())return;
+ const button=event.submitter;
+ button.disabled=true;
+ try{
+  const {priceUsd}=await C.api('/admin/price',{priceUsd:priceForm.elements.priceUsd.value});
+  if(!C.bearer)return;
+  priceForm.elements.priceUsd.value=priceUsd;
+  say('Precio global guardado.');
+ }catch(error){say(error);}
+ finally{button.disabled=false;}
+};
+const deliveryButton=document.createElement('button');deliveryButton.type='button';deliveryButton.textContent='Preparar entrega por WhatsApp';deliveryButton.disabled=true;$('copy').after(deliveryButton);$('copy').textContent='Copiar token y fechas';
+const internationalPhone=value=>{if(typeof value!=='string'||!/^\+?[0-9 () .-]+$/.test(value))return '';const digits=value.replace(/[^0-9]/g,'');return /^[1-9]\d{9,14}$/.test(digits)?digits:'';};
+deliveryButton.onclick=()=>{if(!C.enabled||!C.bearer||!deliveryMessage||!deliveryPhone)return;if(!confirm('Verifica que el destinatario corresponde al estudiante autenticado. Se abrirá un borrador con el token y sus fechas; debes pulsar Enviar en WhatsApp. ¿Preparar la entrega?'))return;try{window.open('https://wa.me/'+deliveryPhone+'?text='+encodeURIComponent(deliveryMessage),'_blank','noopener,noreferrer');say('Borrador de entrega preparado. Debes pulsar Enviar en WhatsApp. Envío y recepción no confirmados.');}catch{say('No se pudo abrir WhatsApp. Copia el token y sus fechas para entregarlos por el canal autorizado.');}};
+function card(container,summary,action){const a=document.createElement('article');a.textContent=summary;if(action){const b=document.createElement('button');b.textContent=action.label;b.onclick=action.run;a.append(document.createElement('br'),b);}container.append(a);}
+async function refresh(){try{if(!C.enabled){const requests=await C.api('/admin/requests');if(!Array.isArray(requests))throw Error('invalid_admin_response');requestContacts=new Map(requests.filter(r=>r.kind==='access').map(r=>[r.id,r]));for(const id of ['requests','tokens','grants'])$(id).replaceChildren();for(const r of requests.filter(r=>r.kind==='access'))card($('requests'),`${r.name} · ${r.email} · ${r.phone||'Sin teléfono'} · ${r.status} · ${r.message||''}`);$('register').hidden=true;$('payment').hidden=true;$('issued').hidden=true;$('capacity').textContent='Solicitudes: solo lectura. Comercio desactivado.';panel.hidden=false;$('login').hidden=true;await loadPrice();say('Solicitudes actualizadas. Solo lectura.');return;}const [capacity,requests,inventory]=await Promise.all([C.api('/admin/capacity'),C.api('/admin/requests'),C.api('/admin/inventory')]);panel.hidden=false;$('login').hidden=true;$('capacity').textContent=`Activaciones utilizadas: ${capacity.used} de ${capacity.capacity}`;
+requestContacts=new Map(requests.filter(r=>r.kind==='access').map(r=>[r.id,r]));for(const id of ['requests','tokens','grants'])$(id).replaceChildren();
+for(const r of requests.filter(r=>r.kind==='access'))card($('requests'),`${r.name} · ${r.email} · ${r.phone||'Sin teléfono'} · ${({received:'Recibida',pending:'Pendiente',payment_verified:'Pago confirmado',approved:'Aprobada'})[r.status]||r.status} · ${r.message||''}`,r.paymentProvider==='wompi'?null:{label:'Seleccionar solicitud',run:()=>{const f=$('payment');f.elements.requestId.value=r.id;f.elements.name.value=r.name;f.elements.studentEmail.value=r.email;f.elements.expectedUsd.value=(r.priceUsdMinor/100).toFixed(2);paymentPending=null;f.scrollIntoView({behavior:'smooth'});}});
+for(const payment of inventory.paymentReviews||[])card($('tokens'),'Pago Wompi para revisión · '+payment.reference);
+for(const t of inventory.tokens)card($('tokens'),`${t.email} · ${t.revokedAt?'Revocado':t.redeemedAt!=null?'Canjeado':'Emitido sin canjear'} · Generado: ${new Date(t.issuedAt).toLocaleString('es-CO')} · Acceso hasta: ${new Date(t.expiresAt).toLocaleString('es-CO')} · Renovación sin acceso hasta: ${new Date(t.renewUntil??(t.expiresAt+3*86400000)).toLocaleString('es-CO')}`,t.redeemedAt==null&&!t.revokedAt?{label:'Revocar token',run:async()=>{if(!confirm('¿Revocar este token?'))return;try{await C.api('/admin/revoke-token',{tokenId:t.id,...(t.provider==='wompi'?{provider:t.provider,reference:t.reference}:{}),reason:'Revocación manual de Iván'},{key:key()});await refresh();}catch(e){say(e)}}}:null);
+for(const g of inventory.grants)card($('grants'),`${g.email} · ${({revoked:'Revocado',active:'Activo',awaiting_redemption:'Pendiente de canje',renewal_only:'Renovación sin acceso',cleanup_due:'Depuración pendiente de política'})[g.state]||(g.revokedAt?'Revocado':g.active?'Activo':'Vencido')} · Hasta ${new Date(g.expiresAt).toLocaleString('es-CO')}`,!g.revokedAt?{label:'Revocar permiso',run:async()=>{if(!confirm('¿Revocar el permiso y cortar el acceso del estudiante?'))return;try{await C.api('/admin/revoke',{grantId:g.id,...(g.provider==='wompi'?{provider:g.provider,reference:g.reference}:{}),reason:'Revocación manual de Iván'},{key:key()});await refresh();}catch(e){say(e)}}}:null);await loadPrice();say('Información actualizada.');
+}catch(e){panel.hidden=true;$('login').hidden=false;say(e);throw e;}}
+$('login').onsubmit=async e=>{e.preventDefault();if(!await C.ready)return say(C.statusText());const b=e.submitter;b.disabled=true;try{const captchaToken=await C.captcha($('captcha'));await C.requestMagicLink(e.target.elements.email.value,captchaToken);say('Revisa tu correo y abre el enlace de acceso sin compartirlo.');}catch(e){say(e)}finally{b.disabled=false}};
+$('login').querySelector('button[type=submit]').textContent='Enviar enlace de acceso';$('login').elements.code.disabled=true;$('login').elements.code.closest('label').hidden=true;$('verify').hidden=true;$('verify').disabled=true;$('verify').onclick=null;
+$('payment').onsubmit=async e=>{e.preventDefault();const f=e.target;if(!f.reportValidity())return;const b=e.submitter;b.disabled=true;try{const request=requestContacts.get(f.elements.requestId.value);if(!Number.isSafeInteger(request?.priceUsdMinor))throw Object.assign(Error('payment_not_confirmed'),{code:'payment_not_confirmed'});const input={requestId:f.elements.requestId.value,studentEmail:f.elements.studentEmail.value,reference:f.elements.reference.value,confirmed:f.elements.confirmed.checked,amount:request.priceUsdMinor,currency:'USD',reason:'Pago USD confirmado manualmente por Iván Varona'};const signature=JSON.stringify(input);if(!paymentPending||paymentPending.signature!==signature)paymentPending={signature,key:key(),issueKey:key()};if(!paymentPending.payment)paymentPending.payment=await C.api('/admin/confirm-payment',input,{key:paymentPending.key});const result=await C.api('/admin/issue',{paymentId:paymentPending.payment.paymentId,reason:input.reason},{key:paymentPending.issueKey});const recipient=requestContacts.get(input.requestId);deliveryPhone=recipient&&String(recipient.email).toLowerCase()===String(input.studentEmail).toLowerCase()?internationalPhone(recipient.phone):'';
+const datesValid=Number.isFinite(result.startsAt)&&Number.isFinite(result.expiresAt)&&Number.isFinite(result.renewUntil)&&result.expiresAt-result.startsAt===7*86400000&&result.renewUntil-result.expiresAt===3*86400000;
+deliveryMessage=datesValid?'Token individual de Say It Correctly: '+result.token+'\nGenerado: '+new Date(result.startsAt).toISOString()+'\nAcceso hasta: '+new Date(result.expiresAt).toISOString()+'\nRenovación sin acceso hasta: '+new Date(result.renewUntil).toISOString()+'\nEl canje tardío no reinicia el plazo. Cada renovación requiere nuevo pago confirmado y token.':'';deliveryButton.disabled=!deliveryPhone||!deliveryMessage;
+$('token').textContent=result.token;$('issued').hidden=false;paymentPending=null;f.reset();await refresh();say('Token emitido. Los siete días ya comenzaron con su generación; prepara la entrega por WhatsApp tras verificar el destinatario. No se acredita envío ni recepción.');}catch(e){say(e)}finally{b.disabled=false}};
+$('register').hidden=true;$('register').onsubmit=null;
+$('privacy').href=window.SIC_CONFIG.privacyUrl||'https://www.sayitcorrectly.org/contact/';
+ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(deliveryMessage||$('token').textContent);say('Contenido copiado; no acredita entrega.')}catch{say('Selecciona el token y cópialo manualmente.')}};
+$('refresh').onclick=()=>refresh().catch(()=>{});$('logout').onclick=()=>{C.bearer=null;priceForm.hidden=true;priceForm.reset();deliveryMessage='';deliveryPhone='';deliveryButton.disabled=true;requestContacts.clear();panel.hidden=true;$('login').hidden=false;$('token').textContent='';$('issued').hidden=true;paymentPending=null;for(const id of ['requests','tokens','grants'])$(id).replaceChildren();say('Sesión local cerrada.');};const loginButtons=$('login').querySelectorAll('button');loginButtons.forEach(button=>button.disabled=true);say(C.statusText());C.ready.then(async ready=>{loginButtons.forEach(button=>button.disabled=!ready||button===$('verify'));try{if(await C.completeMagicLink())await refresh();else say(C.statusText());}catch(error){C.bearer=null;panel.hidden=true;$('login').hidden=false;say(error);}});
+})();
