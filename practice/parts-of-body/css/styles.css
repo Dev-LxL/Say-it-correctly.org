@@ -361,3 +361,119 @@ body .footer.site-footer .site-footer-navigation a{min-height:44px}
 @media (pointer:fine){
  .choose-word{touch-action:none!important;user-select:none}
 }
+
+/* SIC-FE-18.13 — institutional entry presentation */
+html[data-sic-entry] #sic-entry-status{
+ background:linear-gradient(135deg,#f8fbff,#eaf3ff);
+ display:grid;
+ place-items:center;
+ overflow:auto;
+ padding:20px;
+ box-sizing:border-box;
+}
+html[data-sic-entry="pending"] #sic-entry-status{
+ display:none;
+}
+#sic-entry-status .fe-entry-card{
+ display:grid;
+ justify-items:center;
+ gap:16px;
+ width:min(440px,100%);
+ padding:clamp(20px,5vw,36px);
+ border:1px solid #d6e5f7;
+ border-radius:24px;
+ background:#fff;
+ box-shadow:0 18px 50px #163a7220;
+ box-sizing:border-box;
+}
+#sic-entry-status img{
+ width:120px;
+ height:auto;
+ background:transparent;
+}
+.fe-entry-title{
+ font-size:24px;
+ color:#123b78;
+}
+#sic-entry-status .fe-entry-card a{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ width:100%;
+ min-height:44px;
+ padding:10px;
+ border:1px solid #123b78;
+ border-radius:12px;
+ font-weight:700;
+ box-sizing:border-box;
+ text-decoration:none;
+}
+#sic-entry-status #sic-entry-retry{
+ background:#123b78;
+ color:#fff;
+}
+#sic-entry-status [hidden]{
+ display:none!important;
+}
+#sic-entry-status a:hover{
+ background:#eaf3ff;
+}
+#sic-entry-status #sic-entry-retry:hover{
+ background:#0e3063;
+}
+.language-welcome-panel,
+#overlay .dialog{
+ border:1px solid #d6e5f7;
+ box-shadow:0 20px 50px #10274735;
+ border-radius:22px;
+}
+.language-welcome-panel h2{
+ color:#123b78;
+}
+.language-welcome-panel #welcome-go{
+ background:#123b78;
+ color:#fff;
+ min-height:44px;
+}
+html[data-sic-entry="loading"] .fe-entry-card img{
+ animation:fe-entry-pulse 1.8s ease-in-out infinite;
+}
+@keyframes fe-entry-pulse{
+ 50%{opacity:.65}
+}
+@media(prefers-reduced-motion:reduce){
+ .fe-entry-card img{animation:none!important}
+}
+
+/* SIC-FE-18.15 — exercise-only presentation; no geometry or access changes. */
+body.fe-body-polished > header.header{justify-content:flex-end;gap:12px;padding-inline:4%;min-height:72px;flex-wrap:wrap}
+body.fe-body-polished > header.header > .brand{margin-inline-end:auto;flex:0 1 auto}
+body.fe-body-polished > header.header > #reopen-tutorial{margin-left:0!important}
+body.fe-body-polished > header.header > :is(a.btn-white,#reopen-tutorial,.body-site-menu summary){min-height:44px;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700}
+body.fe-body-polished .body-site-menu summary{background:#123b78;color:#fff;border:1px solid #123b78}
+body.fe-body-polished .body-site-menu>nav{left:auto;right:4%;top:76px;max-height:calc(100dvh - 90px)}
+body.fe-body-polished > .intro{padding:16px 4%;gap:16px}
+body.fe-body-polished .progress-area{padding:12px 16px;border:1px solid #ffffff45;border-radius:14px;background:#ffffff14}
+body.fe-body-polished .progress-area strong{color:#fff}
+body.fe-body-polished .track{height:9px}
+body.fe-body-polished .guide{padding:20px;height:auto;align-self:start;border:1px solid #dce5f0}
+body.fe-body-polished .guide h2{margin-bottom:12px}
+body.fe-body-polished .guide p{line-height:1.55;margin-block:12px}
+body.fe-body-polished .guide .hint{border-radius:12px;padding:12px}
+body.fe-body-polished .vocab{border:1px solid #dce5f0}
+body.fe-body-polished .bottom-actions{gap:8px}
+body.fe-body-polished .bottom-actions .btn{min-height:44px;border-radius:10px;font-weight:700}
+body.fe-body-polished .language-welcome,body.fe-body-polished #overlay{background:#102747b8;backdrop-filter:blur(5px)}
+body.fe-body-polished .language-welcome-panel,body.fe-body-polished #overlay .dialog{border:1px solid #d6e5f7;border-radius:24px;box-shadow:0 22px 64px #10274740}
+body.fe-body-polished .language-welcome-panel::before{content:"";display:block;width:84px;height:57px;background:url('../../../shared/assets/logo-footer-transparente.png') center/contain no-repeat;margin-inline:auto}
+body.fe-body-polished .language-welcome-panel h2{font-size:clamp(23px,3vw,28px);color:#123b78}
+body.fe-body-polished .language-welcome-panel select{min-height:44px;color:#123b78}
+body.fe-body-polished #welcome-go{background:#123b78;color:#fff;border-radius:12px}
+body.fe-body-polished .tutorial-dialog #dialog-title{color:#123b78;font-size:clamp(22px,3vw,28px)}
+body.fe-body-polished .tutorial-dialog .tutorial-steps>div{border:1px solid #dce5f0;border-radius:12px;padding:10px;background:#f3f7fc;color:#182b46}
+body.fe-body-polished .tutorial-dialog .voice-choices label{border-radius:12px;border-color:#c8d9ee}
+body.fe-body-polished .tutorial-dialog #start{border-radius:12px;min-height:44px}
+body.fe-body-polished .tutorial-dialog .demo-area{background:#eaf3ff;border:1px solid #d6e5f7}
+@media(min-width:1110px){body.fe-body-polished main.layout{width:calc(100% - 144px);max-width:1650px;grid-template-columns:minmax(190px,.55fr) minmax(0,1.35fr) minmax(280px,1fr);gap:16px;align-items:start}}
+@media(min-width:701px) and (max-width:1109px){body.fe-body-polished main.layout{width:calc(100% - 128px)}}
+@media(max-width:700px){body.fe-body-polished > header.header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:10px 12px}body.fe-body-polished > header.header > .brand{grid-column:1/-1;grid-row:1}body.fe-body-polished > header.header > a.btn-white{grid-column:1;grid-row:2}body.fe-body-polished > header.header > #reopen-tutorial{grid-column:2;grid-row:2}body.fe-body-polished > header.header > .body-site-menu{grid-column:3;grid-row:2}body.fe-body-polished > header.header > :is(a.btn-white,#reopen-tutorial,.body-site-menu summary){padding:8px;font-size:12px}body.fe-body-polished .body-site-menu>nav{top:112px;right:8px;max-height:calc(100dvh - 124px)}body.fe-body-polished .progress-area{width:100%;padding:8px 12px}body.fe-body-polished .bottom-actions .btn{font-size:11px;padding:6px 4px;min-height:36px}}

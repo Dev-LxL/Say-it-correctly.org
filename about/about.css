@@ -35,3 +35,9 @@
 @media(max-width:1000px){.about-page .about-team{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.about-page .about-pair{grid-template-columns:minmax(0,1fr)}.about-page .about-team{grid-template-columns:repeat(2,minmax(0,1fr))}.about-page .about-close{flex-direction:column;align-items:flex-start}.about-page .about-cover{padding:28px 0 36px}.about-page .about-section{padding:34px 0}}
 @media(max-width:400px){.about-page .about-team{grid-template-columns:minmax(0,1fr)}.about-page .about-card{padding:21px}.about-page .about-close{padding:24px}.about-page .about-close .btn{width:100%}}
+
+/* SIC-WIX-14-v0.2: single confirmed team member. */
+.about-page .about-team:has(> li:only-child){grid-template-columns:minmax(0,320px);justify-content:center}
+.about-page .about-team > li:only-child{text-align:center}
+.about-page .about-team > li:only-child::before{margin-inline:auto}
+.about-page .about-team > li:only-child h3{margin-top:0}

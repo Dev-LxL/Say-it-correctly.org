@@ -10,6 +10,7 @@
   const page=destinations[key],a=node('a',text);a.href=key==='body'&&currentBody()?'#figure':localURL(page);
   if(location.pathname.endsWith('/'+page))a.setAttribute('aria-current','page');return a;
  }
+ function pendingChapter(resource){const u=new URL(resource.url);const slug=u.pathname.replace(/^\//,'');if(u.origin!=='https://www.sayitcorrectly.org'||!/^[-a-z0-9]+$/.test(slug))throw Error('Unexpected historical route');const a=node('a',resource.titles[LXL.lang]);a.href=localURL(slug+'/index.html');a.lang=LXL.lang;return a}
  function external(text,url,description){const a=node('a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.title=description;return a}
  const footerCopy={
   en:{tagline:'Learn, practice and grow your English.',explore:'Explore',resources:'Resources',review:"Learn and practice English.",top:'Back to top',back:'Back to games and practice',activity:'Match 24 English words to the body using touch or drag, and listen to their pronunciation.',labels:['Home','Learn','Practice','Vocabulary','Videos','Free test','Games and practice','Our method','About us','Official YouTube']},
@@ -27,26 +28,29 @@
  function revealContactForm(){if(location.hash!=='#contact-form')return;const form=document.querySelector('#contact-form');if(!form)return;const reveal=()=>{const header=document.querySelector('.header');if(header?.getBoundingClientRect&&form.style)form.style.scrollMarginTop=(header.getBoundingClientRect().height+16)+'px';form.scrollIntoView?.({block:'start',behavior:'auto'});form.focus?.({preventScroll:true})};if(window.requestAnimationFrame)window.requestAnimationFrame(reveal);else reveal()}
  function renderFooter(footer,text){
   const copy=footerCopy[LXL.lang],institution={
-   en:{translations:'Translations',navigation:'Navigation',social:'Social networks',address:'Address',phone:'Telephone',country:'United States',languages:['Spanish','English','German','French','Italian']},
+   en:{translations:'Translation services',navigation:'Navigation',social:'Social networks',address:'Address',phone:'Telephone',country:'United States',languages:['Spanish','English','German','French','Italian']},
    'zh-CN':{translations:'翻译服务',navigation:'导航',social:'社交网络',address:'地址',phone:'电话',country:'美国',languages:['西班牙语','英语','德语','法语','意大利语']},
-   fr:{translations:'Traductions',navigation:'Navigation',social:'Réseaux sociaux',address:'Adresse',phone:'Téléphone',country:'États-Unis',languages:['Espagnol','Anglais','Allemand','Français','Italien']},
-   pt:{translations:'Traduções',navigation:'Navegação',social:'Redes sociais',address:'Endereço',phone:'Telefone',country:'Estados Unidos',languages:['Espanhol','Inglês','Alemão','Francês','Italiano']},
-   es:{translations:'Traducciones',navigation:'Navegación',social:'Redes sociales',address:'Dirección',phone:'Teléfono',country:'Estados Unidos',languages:['Español','Inglés','Alemán','Francés','Italiano']}
+   fr:{translations:'Services de traduction',navigation:'Navigation',social:'Réseaux sociaux',address:'Adresse',phone:'Téléphone',country:'États-Unis',languages:['Espagnol','Anglais','Allemand','Français','Italien']},
+   pt:{translations:'Serviços de tradução',navigation:'Navegação',social:'Redes sociais',address:'Endereço',phone:'Telefone',country:'Estados Unidos',languages:['Espanhol','Inglês','Alemão','Francês','Italiano']},
+   es:{translations:'Servicios de traducción',navigation:'Navegación',social:'Redes sociales',address:'Dirección',phone:'Teléfono',country:'Estados Unidos',languages:['Español','Inglés','Alemán','Francés','Italiano']}
   }[LXL.lang];footer.replaceChildren();footer.className='footer site-footer';
   const wrap=node('div');wrap.className='site-footer-wrap';const grid=node('div');grid.className='site-footer-grid';
   const identity=node('div');identity.className='site-footer-identity';const brand=internal('home','');brand.className='site-footer-brand';
-  const logo=node('img');logo.src=new URL((currentBody()?'../../':'../')+'shared/assets/logo-oficial-say-it-correctly.png',document.baseURI).href;logo.alt='Say-it-correctly.org';logo.width=217;logo.height=146;logo.className='site-footer-logo';brand.append(logo,node('strong','Say it Correctly'));identity.append(brand);
+  const logo=node('img');logo.src=new URL((currentBody()?'../../':'../')+'shared/assets/logo-footer-transparente.png',document.baseURI).href;logo.alt='Say-it-correctly.org';logo.width=217;logo.height=146;logo.className='site-footer-logo';brand.append(logo,node('strong','Say it Correctly'));identity.append(brand);
   const location=node('p','Florida, USA.');location.className='site-footer-location';const address=node('address',institution.address+': 6917 S.W. 104 CT, 33173.');address.className='site-footer-address';identity.append(location,address);
   const contacts=node('dl');contacts.className='site-footer-contacts';
-  for(const [label,value,href,country]of [[institution.phone,'+57 310 432 2050','tel:+573104322050',false],['Magic Jack','813 406 6043','tel:+18134066043',true]]){const row=node('div');row.className='site-footer-contact-row';const detail=node('dd'),a=node('a',value);a.href=href;detail.append(a);if(country)detail.append(node('span',' · '+institution.country));row.append(node('dt',label),detail);contacts.append(row)}identity.append(contacts);
+  for(const [label,value,href,country]of [[institution.phone,'+57 310 432 2050','tel:+573104322050',false]]){const row=node('div');row.className='site-footer-contact-row';const detail=node('dd'),a=node('a',value);a.href=href;detail.append(a);if(country)detail.append(node('span',' · '+institution.country));row.append(node('dt',label),detail);contacts.append(row)}identity.append(contacts);
 
   const translations=node('section');translations.className='site-footer-translations';const translationTitle=node('h2',institution.translations);translationTitle.id='footer-translations';translations.setAttribute('aria-labelledby',translationTitle.id);translations.append(translationTitle);const languages=node('ul');languages.className='site-footer-languages';['es','en','de','fr','it'].forEach((code,i)=>{const li=node('li',institution.languages[i]);li.setAttribute('data-language',code);languages.append(li)});translations.append(languages);
   const socials=node('ul');socials.className='site-footer-socials';socials.setAttribute('aria-label',institution.social);
   const socialData=[['Facebook','https://www.facebook.com/sayitcorrectly/','M14 21v-8h3l1-4h-4V7c0-1 1-2 2-2h2V2h-3c-3 0-5 2-5 5v2H7v4h3v8'],[copy.labels[9],'https://www.youtube.com/channel/UCiMPTJ-R4Ht3DwohQhuKg0g','M21 7v10c0 2-18 2-18 0V7c0-2 18-2 18 0ZM10 9l5 3-5 3Z'],['Instagram','https://www.instagram.com/sayitcorrectly/','M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4ZM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM17.5 6.5h.01'],['X (Twitter)','https://twitter.com/SayItCorrectly1','M4 3h4l12 18h-4ZM20 3 4 21']];
   for(const [label,url,path]of socialData){const li=node('li'),a=external('',url,label);a.setAttribute('aria-label',label);const icon=node('span');icon.className='site-footer-social-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"></path></svg>';a.append(icon);li.append(a);socials.append(li)}translations.append(socials);
   const nav=node('nav');nav.className='site-footer-navigation';nav.setAttribute('aria-label',institution.navigation);nav.append(node('h2',institution.navigation));const links=node('ul');for(const a of primaryLinks()){a.className='';const li=node('li');li.append(a);links.append(li)}nav.append(links);
-  grid.append(identity,translations,nav);const bottom=node('div');bottom.className='site-footer-bottom';bottom.append(node('small','© 2026 · Desarrollado by LXL - CODE X LIHEN'));
-  const top=node('button',copy.top);top.type='button';top.className='site-footer-top';top.onclick=()=>{window.scrollTo({top:0,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.querySelector('.header .brand')?.focus?.({preventScroll:true})};bottom.append(top);wrap.append(grid,bottom);footer.append(wrap);
+  grid.append(identity,translations,nav);const bottom=node('div');bottom.className='site-footer-bottom';const credit=node('small','© 2026 · ');credit.append(external('Desarrollado by LXL - CODE X LIHEN','https://dev-lxl.github.io/Portafolio/','LXL — CODE × LIHEN'));bottom.append(node('small','© 2018 Say It Correctly.inc'),credit);
+ const legalLabels={es:['Privacidad','Términos'],en:['Privacy','Terms'],fr:['Confidentialité','Conditions'],pt:['Privacidade','Termos'],'zh-CN':['隐私','条款']}[LXL.lang];
+ const legal=node('div');legal.className='fe-footer-legal';
+ ['privacidad.html','terminos.html'].forEach((file,i)=>{const a=node('a',legalLabels[i]);a.href=localURL(file);legal.append(a)});nav.append(legal);
+  wrap.append(grid,bottom);footer.append(wrap);
  }
  function render(){const text=data.texts[LXL.lang];if(!text)return;
   renderPrimaryNavigation();
@@ -62,7 +66,7 @@
    // Same local line-icon style as Home, with no external assets.
    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('focusable','false');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5 10h14M12 8v7M12 15l-4 6M12 15l4 6');svg.append(path);icon.append(svg);
    const surface=node('div');surface.className='game-activity-surface';const title=node('h3','Parts of the Body');title.lang='en';title.id='game-body-title';const description=node('p',footerCopy[LXL.lang].activity);description.id='game-body-description';card.setAttribute('aria-labelledby',title.id);card.setAttribute('aria-describedby',description.id);surface.append(title,description);card.append(icon,surface);wrap.append(card);
-   const actions=node('div');actions.className='official-actions';const practiceName=footerCopy[LXL.lang].labels[2];actions.append(internal('practice',practiceName),external(text.legacyGames,'https://www.sayitcorrectly.org/juego',text.external));wrap.append(actions);hub.append(wrap)}
+   const actions=node('div');actions.className='official-actions';const practiceName=footerCopy[LXL.lang].labels[2];actions.append(internal('practice',practiceName),(()=>{const link=internal('games',text.legacyGames);link.href=localURL('games/index.html','house-catalog');return link})());wrap.append(actions);hub.append(wrap)}
   window.LXLRoutes?.updateLinks();
   revealContactForm();
   const section=document.querySelector('#official-programme');if(!section)return;
@@ -71,8 +75,8 @@
   const comparison=window.LXL_HOME_TEXTS?.['#method-comparison']?.[LXL.lang];if(comparison){const p=node('p',comparison);p.id='method-comparison';wrap.append(p)}
   const title=node('h3',text.programme);title.id='official-programme-title';wrap.append(title,node('p',text.chaptersNote));
   const list=node('ol');list.className='official-chapters';
-  for(const chapter of data.chapters){const li=node('li'),a=external(chapter.titles[LXL.lang],chapter.url,text.external);a.lang=LXL.lang;li.append(a);const note=node('small',text.legacy);li.append(note);list.append(li)}wrap.append(list);
-  const additional=node('section');additional.className='method-supplementary';additional.setAttribute('aria-labelledby','method-supplementary-title');const additionalTitle=node('h3',text.additionalResourcesTitle);additionalTitle.id='method-supplementary-title';additional.append(additionalTitle);for(const resource of data.additionalResources){const p=node('p'),a=external(resource.titles[LXL.lang],resource.url,text.external);a.className='lxl-link supplementary-resource';p.append(a);additional.append(p)}wrap.append(additional);
+  for(const chapter of data.chapters){const li=node('li'),a=pendingChapter(chapter);a.lang=LXL.lang;li.append(a);const note=node('small',({"en": "Content pending integration", "es": "Contenido pendiente de integración", "fr": "Contenu en attente d’intégration", "pt": "Conteúdo pendente de integração", "zh-CN": "内容尚待整合"})[LXL.lang]);li.append(note);list.append(li)}wrap.append(list);
+  const additional=node('section');additional.className='method-supplementary';additional.setAttribute('aria-labelledby','method-supplementary-title');const additionalTitle=node('h3',text.additionalResourcesTitle);additionalTitle.id='method-supplementary-title';additional.append(additionalTitle);for(const resource of data.additionalResources){const p=node('p'),a=pendingChapter(resource);a.className='lxl-link supplementary-resource';p.append(a);additional.append(p)}wrap.append(additional);
  }
  // Navigation/content only: exercise state, audio and tutorial are untouched.
  document.addEventListener('lxl-language-change',render);render();
@@ -128,7 +132,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   '#vocabulario h2':['everyday','日常','quotidien','dia a dia','cotidiano'],
   '#videos h2':['learning','学习','apprendre','aprendendo','aprendiendo'],
   '#preguntas h2':['question','问题','question','dúvida','pregunta'],
-  '#preguntas .panel>h3':['question','问题','question','dúvida','duda'],
+  '#sic-contact-card-title':['contact','联系','institutionnel','institucional','institucional'],
   '.learning-features h2':['learn and practice','学习与练习','apprendre et pratiquer','aprender e praticar','aprender y practicar'],
   '.learning-features .card:nth-child(1) h3':['Clear','清晰','claires','claras','claras']
  };

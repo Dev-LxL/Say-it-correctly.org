@@ -18,3 +18,7 @@
 .games-featured a:focus-visible{outline:3px solid var(--red);outline-offset:5px}
 @media(max-width:700px){.games-hero{padding:28px 0 32px}.games-hero h1{font-size:clamp(30px,7vw,40px)}.games-featured .games-featured-layout{grid-template-columns:minmax(0,1fr);padding:20px;gap:22px}.games-featured .games-featured-visual{padding:20px;gap:14px}.games-featured .games-featured-visual svg{width:72px;height:72px}}
 @media(max-width:400px){.games-featured .btn{width:100%}.games-featured .games-featured-layout{padding:16px}}
+
+/* FE-18.12-R1: original supplied screenshot, full frame. */
+.games-featured .games-featured-visual{padding:0;background:transparent;overflow:hidden}
+.games-featured .games-featured-photo{display:block;width:100%;height:auto;aspect-ratio:1143/690;object-fit:contain;border-radius:16px}

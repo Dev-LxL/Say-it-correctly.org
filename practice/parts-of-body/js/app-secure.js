@@ -1,4 +1,4 @@
-(async()=>{const C=window.SICCommerce;try{await C.bootstrap();if(window.SICEntry?.failed)return;
+(async()=>{const C=window.SICCommerce;try{if(window.SICEntry?.failed)return;await C.bootstrap();if(window.SICEntry?.failed)return;
 "use strict";
 const PRICE_USD=1,FREE_LIMIT=6;const DATA=C.current.words,MARKERS=C.current.markers;
 const $=id=>document.getElementById(id);
