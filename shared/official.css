@@ -161,3 +161,6 @@ body :is(.choice,.chip):disabled{background:var(--lxl-disabled-bg);color:var(--l
 .lxl-link{color:var(--lxl-blue);text-underline-offset:4px;text-decoration:underline}
 .lxl-link:hover{color:var(--lxl-blue-hover);text-decoration-thickness:2px}
 .lxl-link:active{opacity:.85}
+
+/* SIC-WIX-14-v0.2: linked development credit. */
+.site-footer .site-footer-bottom small a{color:inherit;text-decoration:underline;text-underline-offset:3px}

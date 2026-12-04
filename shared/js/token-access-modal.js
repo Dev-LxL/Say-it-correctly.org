@@ -58,11 +58,12 @@
  };
  C.logoutCommercial=async()=>{if(C.current?.authMethod==='commercial-token')await commercialAPI('/token-session/logout',{}, {token:C.current.token});forgetSession();C.current=null;loginReceipt=null;restartReceipt=null;};
  C.submitCommercialRequest=async(fields,captchaToken)=>{
+  if(config.requestsEnabled!==true)throw Error("requests_disabled");
   const payload={...fields,kind:'access',lang:window.LXL?.lang||'es',consentVersion:config.privacyVersion,termsVersion:config.termsVersion,captchaToken,...(C.current&&!C.current.paid&&C.current.token?{trialToken:C.current.token}:{})};
   const signature=JSON.stringify({...payload,captchaToken:null});
   if(requestReceipt?.signature!==signature){const result=await commercialAPI('/requests',payload);if(result.received!==true||typeof result.id!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(result.id))throw Error('invalid_request_receipt');requestReceipt={signature,id:result.id};}
   const number=config.whatsappNumber;
-  if(number!=='573058947808')throw Error('whatsapp_destination_not_approved');
+  if(number!=='573104322050')throw Error('whatsapp_destination_not_approved');
   const message='Hola Iván. Mi solicitud de Say It Correctly es '+requestReceipt.id+'. '+fields.message+'\nPago pendiente de confirmación manual. Correo: '+fields.email;
   return {id:requestReceipt.id,url:'https://wa.me/'+number+'?text='+encodeURIComponent(message)};
  };
@@ -82,7 +83,7 @@
   const offer=container.querySelector('.offer');
   const setMode=mode=>{
    if(busy)return;
-   const request=mode==='request',pay=mode==='wompi';
+   const request=mode==='request'&&config.requestsEnabled===true,pay=mode==='wompi'&&config.wompiCheckoutEnabled===true;
    tokenForm.hidden=request||pay;
    requestForm.hidden=!request;
    if(wompiForm){wompiForm.hidden=!pay;wompiMode.setAttribute('aria-pressed',String(pay));offer.hidden=pay;}
@@ -93,6 +94,8 @@
    status.hidden=true;
    const overlay=document.getElementById('overlay');if(overlay)overlay.scrollTop=0;
   };
+  q('requestMode').hidden=config.requestsEnabled!==true;
+  if(config.requestsEnabled!==true&&config.wompiCheckoutEnabled!==true&&offer)offer.hidden=true;
   q('tokenMode').onclick=()=>setMode('token');q('requestMode').onclick=()=>setMode('request');q('sic-commercial-close').onclick=()=>document.getElementById('close')?.click();
   const message=error=>error.code==='access_invalid'?'No se pudo validar el acceso. Comprueba el correo y el token, o contacta con Iván.':error.code==='rate_limited'?'Se alcanzó el límite temporal de intentos. Vuelve a intentarlo más tarde.':error.code==='capacity_exhausted'?'No hay activaciones disponibles. Contacta con Iván.':error.code==='invalid_trial_transfer'?'La sesión gratuita ya no permite transferir el progreso. Recarga la página y vuelve a intentarlo.':'No se pudo completar la operación. Conservamos tu sesión; vuelve a intentarlo.';
   async function run(button,task){if(busy)return;if(config.privacyApproved!==true){announce('El acceso no está habilitado.',true);return;}busy=true;button.disabled=true;container.setAttribute('aria-busy','true');announce('Comprobando tu solicitud…');try{await task();}catch(error){announce(message(error),true);}finally{busy=false;button.disabled=false;container.removeAttribute('aria-busy');}}
