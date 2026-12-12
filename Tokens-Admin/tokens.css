@@ -103,3 +103,12 @@ main:has(#panel.d-active) header{padding:8px 0;gap:8px}.d-active~footer{padding:
 /* Field groups: one screen of labels and values, paginate only if needed. */
 .d-rail{background:#102b55}.d-rail .curve{fill:#214c87}.d-detail{display:flex;flex-direction:column;gap:8px}.d-field{display:grid;grid-template-columns:minmax(110px,23%) minmax(0,1fr);gap:12px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:white;min-width:0;flex:none;align-items:start}.d-field-title{margin:0;font-size:13px;line-height:1.4;overflow-wrap:anywhere}.d-field .d-full{min-width:0;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.d-field-title svg{width:16px;height:16px}.d-field:last-child{margin-bottom:0}
 @media(max-width:720px){.d-field{grid-template-columns:minmax(0,1fr);gap:4px;padding:7px 8px}.d-field-title{font-size:11px}.d-field .d-full{font-size:13px}.d-detail{padding:7px;gap:5px}}
+
+/* F7A: Bootstrap Icons, icon-only Morph and status-preserving navigation caption. */
+.d-shell svg.bi,.d-rail .active-icon,.d-rail symbol.bi,.d-nav-status svg.bi{fill:currentColor;stroke:none;stroke-width:0}
+.d-rail .active-icon,.d-rail symbol.bi{color:white;fill:white;stroke:none}
+.d-rail .morph-stage svg{width:23px;height:23px}
+main:has(#panel.d-active) #status.d-status-compact{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0;white-space:nowrap}
+.d-nav-status{display:flex;align-items:center;gap:8px;min-width:0;background:white;border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:12px;line-height:1.3;color:var(--blue)}
+.d-nav-status svg{width:16px;height:16px;flex:none}.d-nav-status .d-status-ok{margin-left:auto;color:#166534}
+@media(max-width:720px){.d-rail .morph-stage svg{width:20px;height:20px}}
