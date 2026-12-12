@@ -49,34 +49,32 @@ function mountMorph(morph, stages) {
         const step = width / stages.length;
         const scale = width / 340;
         const center = x * scale;
-        const radius = Math.min(21, step * 0.32);
-        const half = Math.min(57, step * 0.87);
-        const top = 36;
-        const baseY = 44;
-        const restingY = 63;
+        // Exterior edge: right on desktop, top on mobile.
+        const cross = vertical ? morph.clientWidth : morph.clientHeight;
+        const edge = cross * 0.27;
+        const radius = Math.min(21, step * 0.31, cross * 0.24);
         const fusion = clamp(liquid.fusion);
+        const gap = Math.min(7, radius * 0.32);
+        const notch = radius + gap;
+        const half = Math.min(step * 0.95, notch * 1.85);
         const leftHalf = half * (1 + liquid.stretch + liquid.skew);
         const rightHalf = half * (1 + liquid.stretch - liquid.skew);
-        const normalDepth = baseY + radius + 9;
-        // La onda se aplana durante la fusion
-        // y recupera su profundidad al separarse.
-        const depth = mix(normalDepth, top, fusion);
-        geometry.setAttribute('viewBox', '0 0 ' + width + ' 100');
+        const depth = mix(edge + notch + 4, edge, fusion);
+        geometry.setAttribute('viewBox', '0 0 ' + width + ' ' + cross);
         curve.setAttribute('d', [
-            'M-100 ' + top,
+            'M-100 ' + edge,
             'H' + (center - leftHalf),
-            'C' + (center - leftHalf * 0.40) + ' ' + top +
-                ' ' + (center - leftHalf * 0.60) + ' ' + depth +
+            'C' + (center - leftHalf * 0.40) + ' ' + edge +
+                ' ' + (center - leftHalf * 0.78) + ' ' + depth +
                 ' ' + center + ' ' + depth,
-            'C' + (center + rightHalf * 0.60) + ' ' + depth +
-                ' ' + (center + rightHalf * 0.40) + ' ' + top +
-                ' ' + (center + rightHalf) + ' ' + top,
+            'C' + (center + rightHalf * 0.78) + ' ' + depth +
+                ' ' + (center + rightHalf * 0.40) + ' ' + edge +
+                ' ' + (center + rightHalf) + ' ' + edge,
             'H' + (width + 100),
-            'V100 H-100 Z'
+            'V' + cross + ' H-100 Z'
         ].join(' '));
         const bubbleRadius = radius * (1 - fusion * 0.25);
-        // Limite inferior fijo: el circulo nunca lo atraviesa.
-        const bubbleY = Math.min(mix(baseY, restingY, fusion), 100 - bubbleRadius);
+        const bubbleY = mix(edge, cross * 0.63, fusion);
         indicator.setAttribute('cx', String(liquid.bubbleX * scale));
         indicator.setAttribute('cy', String(bubbleY));
         indicator.setAttribute('r', String(bubbleRadius));
