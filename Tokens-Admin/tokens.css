@@ -84,3 +84,22 @@ main:has(#panel.d-active) header{padding:8px 0;gap:8px}.d-active~footer{padding:
 .d-top{grid-row:1}.d-tools{grid-row:2}.d-body{grid-row:3}.d-pages{grid-row:4}
 
 .d-title{min-width:0}.d-readonly{display:block;color:var(--muted);font-size:11px;font-weight:700;line-height:1.2;margin-top:3px}
+
+/* F6A: original COSO Morph geometry, scoped to authenticated dashboard. */
+.d-rail{position:relative;isolation:isolate;overflow:hidden;padding:0;gap:0;background:#eaf1fb;border:1px solid var(--line);justify-content:space-evenly}
+.d-rail .geometry{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(90deg);pointer-events:none;z-index:0;overflow:hidden}
+.d-rail .curve{fill:var(--blue)}.d-rail .indicator{fill:var(--red)}.d-rail .active-icon{fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.d-rail .morph-stage{position:relative;z-index:1;flex:1;min-height:0;min-width:0;justify-content:center;border-radius:0;color:var(--blue);background:none;box-shadow:none!important;padding:0;gap:0;width:100%}
+.d-rail .morph-stage[aria-current=page]{background:none;box-shadow:none;color:var(--blue)}
+.d-rail .morph-stage svg{position:absolute;left:56%;top:50%;transform:translate(-50%,-50%)!important;color:white;width:19px;height:19px}
+.d-rail .morph-stage span{position:absolute;top:calc(50% + 22px);left:2px;right:2px;color:white;font-size:11px;text-align:center;line-height:1.1}
+.d-rail .morph-stage:focus-visible{outline-offset:-3px}
+.d-record{height:52px;min-height:52px;gap:9px}.d-record-main{display:grid;gap:3px;min-width:0;flex:1}.d-record .d-rowtext,.d-row-sub{display:block;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;line-height:1.15}.d-record .d-rowtext{font-size:13px}.d-row-sub{font-size:11px;font-weight:500;color:var(--muted)}.d-state{font-size:11px;line-height:1.2;max-width:32%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 8px;border-radius:6px;background:#edf0f5;color:#34445b;font-weight:750}.d-state[data-tone=ok]{background:#e4f4ea;color:#166534}.d-state[data-tone=pending]{background:#fff1d9;color:#854d0e}
+.d-detail{white-space:pre-wrap;padding:12px;overflow-wrap:anywhere}.d-field-title{display:flex;gap:8px;align-items:center;color:var(--blue);margin-bottom:12px}.d-field-title svg,.d-price-card svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}.d-full{font-size:15px;line-height:1.5}
+.d-price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.d-price-card{background:#f3f6fc;border:1px solid var(--line);padding:14px;border-radius:12px;display:grid;grid-template-columns:auto 1fr;gap:5px 8px;align-items:center;color:var(--blue);min-width:0}.d-price-card span{font-size:13px}.d-price-card strong{grid-column:1/-1;font-size:clamp(20px,3vw,32px);line-height:1.1;overflow-wrap:anywhere}.d-price-note{font-size:13px;color:var(--muted);margin:0;padding:8px 10px;background:#f3f6fc;border-radius:8px}
+@media(max-width:720px){.d-rail{height:76px;flex-direction:row;justify-content:space-evenly;gap:0}.d-rail .geometry{transform:translate(-50%,-50%)}.d-rail .morph-stage{height:100%;width:auto;flex:1}.d-rail .morph-stage svg{left:50%;top:44%;width:17px;height:17px}.d-rail .morph-stage span{top:72%;font-size:9px;left:0;right:0}.d-state{max-width:30%;font-size:10px;padding:4px}.d-record{padding:5px 7px;gap:5px}.d-price-card{padding:10px;gap:4px}.d-price-card span{font-size:11px}.d-price-card strong{font-size:20px}.d-price-note{padding:7px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.d-rail *{animation:none!important;transition:none!important}}
+
+/* Field groups: one screen of labels and values, paginate only if needed. */
+.d-rail{background:#102b55}.d-rail .curve{fill:#214c87}.d-detail{display:flex;flex-direction:column;gap:8px}.d-field{display:grid;grid-template-columns:minmax(110px,23%) minmax(0,1fr);gap:12px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:white;min-width:0;flex:none;align-items:start}.d-field-title{margin:0;font-size:13px;line-height:1.4;overflow-wrap:anywhere}.d-field .d-full{min-width:0;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.d-field-title svg{width:16px;height:16px}.d-field:last-child{margin-bottom:0}
+@media(max-width:720px){.d-field{grid-template-columns:minmax(0,1fr);gap:4px;padding:7px 8px}.d-field-title{font-size:11px}.d-field .d-full{font-size:13px}.d-detail{padding:7px;gap:5px}}
